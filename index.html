@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Event Registration</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc; color: #0f172a; padding: 24px 16px;
+    }
+    .card {
+      max-width: 560px; margin: 0 auto; background: #fff;
+      border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 4px 0 0; font-size: 1.6rem; }
+    .tag { font-size: 0.75rem; font-weight: 700; color: #2563eb; text-transform: uppercase; }
+    a.btn-link {
+      text-decoration: none; color: #334155; border: 1px solid #cbd5e1;
+      padding: 6px 12px; border-radius: 8px; font-size: 0.875rem;
+    }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin-top: 14px; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.95rem; font-family: inherit;
+    }
+    button {
+      margin-top: 18px; width: 100%; padding: 11px 16px; border: 0;
+      border-radius: 8px; background: #2563eb; color: #fff;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { padding: 12px; border-radius: 8px; margin-bottom: 14px; font-size: 0.9rem; }
+    .error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div>
+        <div class="tag">School Event Registration</div>
+        <h1>Event Sign-Up</h1>
+      </div>
+      <a class="btn-link" href="/admin">Admin</a>
+    </div>
+
+    <div id="alert" class="msg" style="display:none;"></div>
+
+    <form id="regForm" novalidate>
+      <label for="name">Full Name *</label>
+      <input id="name" name="name" type="text" placeholder="Amina Rahman" />
+
+      <label for="email">Email Address *</label>
+      <input id="email" name="email" type="email" placeholder="amina@school.edu" />
+
+      <label for="choice">Choose Event *</label>
+      <select id="choice" name="choice">
+        <option value="Annual Science Fair">Annual Science Fair</option>
+        <option value="Inter-School Debate">Inter-School Debate</option>
+        <option value="Cultural &amp; Music Night">Cultural &amp; Music Night</option>
+        <option value="Coding Hackathon">Coding Hackathon</option>
+      </select>
+
+      <label for="message">Message / Notes *</label>
+      <textarea id="message" name="message" rows="4" placeholder="Share your team idea, dietary needs, or questions..."></textarea>
+
+      <button id="submitBtn" type="submit">Submit Registration</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("regForm");
+    const alertBox = document.getElementById("alert");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showAlert(type, text) {
+      alertBox.className = "msg " + type;
+      alertBox.textContent = text;
+      alertBox.style.display = "block";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.style.display = "none";
+
+      const payload = {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        choice: form.choice.value.trim(),
+        message: form.message.value.trim()
+      };
+
+      if (!payload.name || !payload.email || !payload.choice || !payload.message) {
+        showAlert("error", "Please fill in every required box before submitting.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      try {
+        const res = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert("error", data.error || "Could not submit your response.");
+        } else {
+          showAlert("success", "Thank you! Your registration has been saved.");
+          form.reset();
+        }
+      } catch {
+        showAlert("error", "Network error. Please try again.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Registration";
+      }
+    });
+  </script>
+</body>
+</html>

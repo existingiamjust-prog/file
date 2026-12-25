@@ -1,0 +1,13 @@
+{
+  "name": "smart-form-ai",
+  "version": "1.0.0",
+  "description": "Smart Form Website with AI summary and Google Sheets integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "@google/genai": "^1.0.0"
+  }
+}
